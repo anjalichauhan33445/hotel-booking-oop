@@ -2,7 +2,7 @@ import pandas as pd
 
 df = pd.read_csv("hotels.csv", dtype={"id": str})
 df_cards =pd.read_csv("cards.csv", dtype=str).to_dict(orient='records')
-
+df_cards_secure = pd.read_csv("card_security.csv", dtype=str)
 class Hotel:
     def __init__(self,hotel_id):
         self.hotel_id = hotel_id
@@ -37,6 +37,18 @@ class CreditCard:
         else:
             return False
 
+class SecureCreditCard(CreditCard):
+
+    def authenticate(self, given_password):
+        password = df_cards_secure.loc[df_cards_secure["numbers"]==self.card_no,
+                                       "password"].squeeze()
+        
+        if password == given_password:
+            return True
+        else:
+            return False
+
+
 
 
 class ReservationTicket:
@@ -59,12 +71,15 @@ hotel_ID = input("Enter the hotel id: ")
 hotel = Hotel(hotel_ID)
 
 if hotel.available():
-    credit_card = CreditCard(card_number = '5678')
-    if credit_card.validate(expiration = '12/28',cvc = '456', holder = "Shelly Arora"):
-        hotel.book()
-        name = input("Enter your name: ")
-        reservation_ticket = ReservationTicket(name, hotel)
-        print(reservation_ticket.generate())
+    credit_card = SecureCreditCard(card_number = '1234')
+    if credit_card.validate(expiration = '12/26',cvc = '123', holder = "Harshita Tyagi"):
+        if credit_card.authenticate(given_password= "mypass"):
+            hotel.book()
+            name = input("Enter your name: ")
+            reservation_ticket = ReservationTicket(name, hotel)
+            print(reservation_ticket.generate())
+        else:
+            print("Credit card authentication failed! ")    
     else:
         print("There was a problem with your payment! ")    
 else:
