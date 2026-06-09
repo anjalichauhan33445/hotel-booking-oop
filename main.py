@@ -22,7 +22,26 @@ class Hotel:
             return True
         else:
             return False
+
+class SpaHotel(Hotel):
+        def book_spa_package(self):
+            pass
+
+class SpaReservationTicket:
+    def __init__(self, cust_name, hotel_object):
+        self.cust_name = cust_name
+        self.hotel = hotel_object
         
+    def generate(self):
+        content = f"""
+            Thank you for your spa hotel reservation!
+            Here is your reservation data:
+            Customer name : {self.cust_name}
+            Hotel name : {hotel.name}
+
+                """
+        return content
+
 
 class CreditCard:
     def __init__(self, card_number):
@@ -45,6 +64,7 @@ class SecureCreditCard(CreditCard):
         
         if password == given_password:
             return True
+        
         else:
             return False
 
@@ -68,7 +88,7 @@ class ReservationTicket:
 
 print(df)    
 hotel_ID = input("Enter the hotel id: ")
-hotel = Hotel(hotel_ID)
+hotel = SpaHotel(hotel_ID)
 
 if hotel.available():
     credit_card = SecureCreditCard(card_number = '1234')
@@ -78,6 +98,12 @@ if hotel.available():
             name = input("Enter your name: ")
             reservation_ticket = ReservationTicket(name, hotel)
             print(reservation_ticket.generate())
+
+            ch = input("Do you want to book a spa package? yes/no")
+            if(ch=='yes'):
+                spa_reservation_ticket = SpaReservationTicket(name, hotel)
+                print(spa_reservation_ticket.generate())     
+
         else:
             print("Credit card authentication failed! ")    
     else:
